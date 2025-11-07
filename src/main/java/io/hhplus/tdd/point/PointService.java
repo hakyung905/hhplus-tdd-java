@@ -52,4 +52,27 @@ public class PointService {
 
         return userPoint;
     }
+
+    //유저 포인트 사용
+    public UserPoint useUserPoint(Long id, Long amount){
+        //사용자 존재 유무 확인
+        UserPoint userPoint = getUserPoint(id);
+
+        //사용 금액이 유효한지 확인
+        if(amount <= 0){
+            throw new PointException(ErrorCode.INVALID_AMOUNT);
+        }
+
+        //사용 가능한 금액이 있는지 확인
+        long myPoint = userPoint.point() - amount;
+        if(myPoint <= 0) {
+            throw new PointException(ErrorCode.INSUFFICIENT_POINT);
+        }
+
+        //포인트 사용
+        userPoint = userPointTable.insertOrUpdate(id, myPoint);
+        pointHistoryTable.insert(id, amount, TransactionType.USE, System.currentTimeMillis());
+
+        return userPoint;
+    }
 }

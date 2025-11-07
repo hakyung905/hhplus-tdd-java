@@ -60,6 +60,7 @@ public class PointController {
             @PathVariable long id,
             @RequestBody long amount
     ) {
-        return new UserPoint(0, 0, 0);
+        log.info("[PATCH]{}/use data >> amount: {}", id, amount);
+        return pointService.useUserPoint(id, amount);
     }
 }
