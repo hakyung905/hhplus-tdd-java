@@ -34,4 +34,22 @@ public class PointService {
         List<PointHistory> pointHistories = pointHistoryTable.selectAllByUserId(userId);
         return pointHistories;
     }
+
+    //유저 포인트 충전
+    public UserPoint chargeUserPoint(Long id, Long amount){
+        //사용자 존재 유무 확인
+        UserPoint userPoint = getUserPoint(id);
+
+        //충전 금액이 유효한지 확인
+        if(amount <= 0){
+            throw new PointException(ErrorCode.INVALID_AMOUNT);
+        }
+
+        //포인트 충전
+        long myPoint= userPoint.point() + amount;
+        userPoint = userPointTable.insertOrUpdate(id, myPoint);
+        pointHistoryTable.insert(id, amount, TransactionType.CHARGE, System.currentTimeMillis());
+
+        return userPoint;
+    }
 }

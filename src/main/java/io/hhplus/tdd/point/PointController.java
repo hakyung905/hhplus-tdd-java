@@ -48,7 +48,8 @@ public class PointController {
             @PathVariable long id,
             @RequestBody long amount
     ) {
-        return new UserPoint(0, 0, 0);
+        log.info("[PATCH]{}/charge data >> amount: {}", id, amount);
+        return pointService.chargeUserPoint(id, amount);
     }
 
     /**
